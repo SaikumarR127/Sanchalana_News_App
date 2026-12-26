@@ -216,11 +216,13 @@ node indexes.test.mjs
 
 ## Deploy
 
-One Vercel project, `sanchalana-news-app`, builds both apps. From the project's main folder:
+Every push to the `main` branch updates the live site automatically. One Vercel project,
+`sanchalana-news-app`, is connected to this repository and builds both apps. If a build fails,
+the live site stays as it was. To undo a bad update, open **Deployments** in Vercel, choose the
+last good one, and use **Instant Rollback**.
 
-```powershell
-npx vercel deploy --prod
-```
+Pushes to other branches get their own preview link. Previews cannot load content until the
+Supabase settings are also added for the **Preview** environment in Vercel.
 
 Database changes are separate: run any new file from `supabase/migrations/` in the Supabase SQL
 Editor **before** deploying the code that needs it.

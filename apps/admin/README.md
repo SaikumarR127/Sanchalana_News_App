@@ -18,8 +18,8 @@ get access, after confirming their email.
 
 The dashboard is served under `/admin` (`basePath` in `next.config.ts`). On Vercel
 one project, `sanchalana-news-app`, builds both apps as Vercel Services and sends
-`/admin/*` here (`vercel.json` at the repo root; deploy with `vercel deploy --prod`
-from the repo root), so both live on one domain:
+`/admin/*` here (`vercel.json` at the repo root; every push to `main` deploys both),
+so both live on one domain:
 https://sanchalana-news-app.vercel.app and …/admin. Its session is kept
 under its own localStorage key, separate from the reader sign-in.
 
