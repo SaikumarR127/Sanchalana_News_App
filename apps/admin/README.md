@@ -35,6 +35,7 @@ video titles and audit log entries are shown as written.
 | `/articles`, `/articles/[id]` | List, filter, edit; draft → review → published → archived; mark breaking with an expiry | all (reporters: own drafts only) |
 | `/videos` | Add by pasting a YouTube URL, feature, hide, set category | admin, editor |
 | `/viewer-videos` | Watch videos readers sent; accept to publish, reject to delete permanently from Google Drive | admin, editor |
+| `/viewer-kyc` | Verify or reject the identity details readers send before they can upload videos | admin |
 | `/home-layout` | Order and show/hide the app's Home sections; category names (EN/KN), order, visibility | admin, editor |
 | `/notifications` | Compose, send now, schedule, drafts, history; automatic breaking alerts | admin, editor |
 | `/reports` | Reader reports from the app; resolve or dismiss with a correction note | admin, editor |

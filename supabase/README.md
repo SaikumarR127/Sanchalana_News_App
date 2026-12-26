@@ -80,7 +80,7 @@ least one active admin. Every staff change is recorded in `audit_log` by trigger
 
 ## Changing the schema later
 
-Add a new numbered file in `migrations/` (for example `0002_push_tokens.sql`) and
+Add a new numbered file in `migrations/` (for example `0008_push_tokens.sql`) and
 run it in the SQL Editor. Don't edit `0001_schema.sql` after it has been run.
 
 `seed.sql` is generated: `node supabase/generate-seed.mjs`.
@@ -90,8 +90,8 @@ run it in the SQL Editor. Don't edit `0001_schema.sql` after it has been run.
 - **Push delivery.** Notifications are stored with status "sent", and the app's
   inbox shows them, but nothing reaches phones until FCM and an Edge Function
   are set up (needs a Firebase project).
-- **Website and YouTube sync.** Articles and videos are the sample set; a
-  scheduled Edge Function will import new ones.
+- **Website sync.** Stories from the website are not imported yet; new ones are written
+  in the dashboard. (YouTube videos are imported, see `0003`.)
 - **Email.** Supabase's built-in email sender allows only a few emails per hour.
   Before inviting many staff, add your own SMTP under Authentication → Emails.
 - **Image uploads.** Cover images are URLs for now (Supabase Storage bucket to come).

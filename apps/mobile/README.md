@@ -35,7 +35,6 @@ because Expo Go on Android no longer supports remote push.
 
 ## Not done yet
 
-- Sign-in buttons are disabled; account deletion only clears data stored on the phone.
 - "Allow" asks the OS for notification permission but does not register a push token yet.
-- The privacy policy and terms links stay hidden until the URLs are set in the admin dashboard's Settings.
-- The app icon and splash image are still Expo's defaults.
+- The privacy policy and terms pages show a placeholder until the URLs are set in the admin dashboard's Settings.
+- The phone app opens the website to record a video; it has no camera screen of its own yet.
