@@ -1,0 +1,4 @@
+.vercel
+.env*
+# Competitor notes: kept on this computer, not in the public repo
+docs/

@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-brand: #e5193a;
+  --color-brand-dark: #c8102e;
+  --color-brand-soft: #fde8ec;
+  --color-accent: #3d63e0;
+  --color-ink: #111318;
+  --color-sidebar: #0f1115;
+  --color-sidebar-hover: #1f232c;
+  --font-sans: var(--font-geist-sans), var(--font-kannada), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: #f6f7f9;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Edge adds its own show-password eye; the login page has one. */
+::-ms-reveal {
+  display: none;
+}
+
+/* Kannada script needs a little more line height than Latin. */
+:lang(kn),
+.kn {
+  line-height: 1.6;
+}

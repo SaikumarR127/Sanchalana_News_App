@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "admin": {
+      "root": "apps/admin/",
+      "framework": "nextjs"
+    },
+    "viewer": {
+      "root": "apps/mobile/",
+      "buildCommand": "npx expo export -p web",
+      "outputDirectory": "dist",
+      "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+    }
+  },
+  "images": {
+    "sizes": [256, 1080],
+    "formats": ["image/webp"],
+    "minimumCacheTTL": 2678400,
+    "remotePatterns": [
+      { "protocol": "https", "hostname": "*.supabase.co", "pathname": "/storage/v1/object/public/**" }
+    ]
+  },
+  "rewrites": [
+    { "source": "/admin","destination": { "service": "admin" } },
+    { "source": "/admin/(.*)", "destination": { "service": "admin" } },
+    { "source": "/(.*)", "destination": { "service": "viewer" } }
+  ]
+}
