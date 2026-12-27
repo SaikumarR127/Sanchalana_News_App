@@ -276,10 +276,16 @@ export async function getViewerVideo(id: string): Promise<ViewerVideo | null> {
   return row ? toViewerVideo(row) : null;
 }
 
-/** May the signed-in reader send videos yet? */
-export async function getKycStatus(): Promise<KycStatus> {
-  const rows = check(await authClient.from('viewer_kyc').select('status').limit(1)) as { status: KycStatus }[];
-  return rows[0]?.status ?? 'none';
+/** May the signed-in reader send videos yet? Includes the name they gave. */
+export async function getKyc(): Promise<{ status: KycStatus; name: string }> {
+  const rows = check(await authClient.from('viewer_kyc').select('status, name').limit(1)) as { status: KycStatus; name: string }[];
+  return rows[0] ?? { status: 'none', name: '' };
+}
+
+/** Corrects the name while the request waits. Once an admin has decided, the database changes nothing. */
+export async function changeKycName(name: string): Promise<void> {
+  const { error } = await authClient.from('viewer_kyc').update({ name }).eq('status', 'pending');
+  if (error) throw error;
 }
 
 /** Sends the KYC details for an admin to check. */

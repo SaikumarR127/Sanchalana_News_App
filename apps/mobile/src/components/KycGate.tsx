@@ -3,7 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { getKycStatus, saveKyc } from '@/data/api';
+import { changeKycName, getKyc, saveKyc } from '@/data/api';
 import { cleanDob, cleanPan, cleanPhone, formatDob } from '@/data/kyc';
 import { useAsync } from '@/hooks/use-async';
 import { useT, useTheme } from '@/hooks/ui';
@@ -18,7 +18,8 @@ import { Txt } from './Txt';
 export function KycGate({ children }: { children: ReactNode }) {
   const { c } = useTheme();
   const t = useT();
-  const { data: status, loading, refreshing, error, refresh } = useAsync(getKycStatus);
+  const { data: kyc, loading, refreshing, error, refresh } = useAsync(getKyc);
+  const status = kyc?.status;
   if (error) return <EmptyState icon="alert-circle-outline" text={t('errorLoading')} />;
   if (loading) return <ActivityIndicator color={c.accent} style={{ padding: 32 }} />;
   if (status === 'approved') return children;
@@ -32,11 +33,65 @@ export function KycGate({ children }: { children: ReactNode }) {
       <Txt color="textMuted" style={{ textAlign: 'center' }}>
         {t('kycThanks')}
       </Txt>
+      <NameForm name={kyc?.name ?? ''} onDone={refresh} />
       {refreshing ? (
         <ActivityIndicator color={c.accent} style={{ height: 36 }} />
       ) : (
         <PillButton icon="refresh" label={t('kycCheck')} onPress={() => void refresh()} />
       )}
+    </View>
+  );
+}
+
+/** Until an admin verifies the reader they can correct their name. `onDone` also finds out when that has just happened. */
+function NameForm({ name, onDone }: { name: string; onDone: () => Promise<void> }) {
+  const { c } = useTheme();
+  const t = useT();
+  const [value, setValue] = useState(name);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<StringKey | null>(null);
+  const next = value.trim();
+
+  const save = async () => {
+    if (next.length < 2) return setResult('kycBadName');
+    setBusy(true);
+    setResult(null);
+    try {
+      await changeKycName(next);
+      await onDone();
+      setResult('kycNameSaved');
+    } catch {
+      setResult('reportFailed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View style={{ width: '100%', gap: 8, marginVertical: 8 }}>
+      <Txt size={13} color="textMuted">
+        {t('kycNameHint')}
+      </Txt>
+      <TextInput
+        value={value}
+        onChangeText={(x) => {
+          setValue(x);
+          setResult(null);
+        }}
+        maxLength={100}
+        editable={!busy}
+        autoComplete="name"
+        placeholder={t('kycName')}
+        placeholderTextColor={c.textFaint}
+        accessibilityLabel={t('kycName')}
+        style={[styles.input, { color: c.text, borderColor: c.border, backgroundColor: c.surface }]}
+      />
+      {result ? (
+        <Txt size={13} color={result === 'kycNameSaved' ? 'textMuted' : 'danger'} accessibilityRole="alert">
+          {t(result)}
+        </Txt>
+      ) : null}
+      <PrimaryButton label={t('kycNameSave')} onPress={() => void save()} disabled={busy || !next || next === name} />
     </View>
   );
 }

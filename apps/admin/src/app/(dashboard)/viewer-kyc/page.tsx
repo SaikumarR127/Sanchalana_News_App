@@ -26,8 +26,8 @@ export default function ViewerKycPage() {
 
   const decide = (k: KycRequest, approve: boolean) => {
     if (!window.confirm(t(approve ? 'kycConfirmApprove' : 'kycConfirmReject', { name: k.name }))) return;
-    reviewKyc(k.userId, approve);
-    toast(t(approve ? 'tKycApproved' : 'tKycRejected'));
+    // Not said before the database agrees: it refuses when the viewer changed their name meanwhile.
+    reviewKyc(k, approve, () => toast(t(approve ? 'tKycApproved' : 'tKycRejected')));
   };
 
   return (

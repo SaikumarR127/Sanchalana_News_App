@@ -51,13 +51,13 @@ Set up once, signed in to Google as the account whose Drive will hold the videos
    **Authorize APIs**, sign in, then **Exchange authorization code for tokens**.
 5. Vercel → `sanchalana-news-app` → Settings → Environment Variables, Production: add
    `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` as sensitive, then redeploy.
-6. Run `migrations/0004_viewer_videos.sql`, `0005_viewer_kyc.sql`, `0006_kyc_approval.sql` and
-   `0007_indexes.sql` (keeps long lists fast), in that order, in the SQL Editor.
+6. Run `migrations/0004_viewer_videos.sql`, `0005_viewer_kyc.sql`, `0006_kyc_approval.sql`,
+   `0007_indexes.sql` (keeps long lists fast) and `0008_kyc_name_change.sql`, in that order, in the SQL Editor.
 
 Before the first video a reader fills in a KYC form (name, mobile number, date of birth, PAN), stored in
 `viewer_kyc`. The app checks only the format. An admin then verifies the person in the dashboard
 (**Viewer KYC**), and only after that can they upload. Rejected readers can correct their details and
-submit again. Admins see the full PAN; editors see its last 4 characters next to a video.
+submit again. A waiting reader can correct their name; a verified name is locked. Admins see the full PAN; editors see its last 4 characters next to a video.
 Before `0006` the form also took Aadhaar (last 4 digits only); reject such a request to ask for a PAN.
 
 Limits: 50 MB a video (MP4, MOV or WebM), 3 waiting videos per reader. Published videos are

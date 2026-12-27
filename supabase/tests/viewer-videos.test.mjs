@@ -28,6 +28,9 @@ await db.exec(kycSql);
 const approvalSql = readFileSync(new URL('0006_kyc_approval.sql', M), 'utf8');
 await db.exec(approvalSql);
 await db.exec(approvalSql);
+const nameSql = readFileSync(new URL('0008_kyc_name_change.sql', M), 'utf8');
+await db.exec(nameSql);
+await db.exec(nameSql);
 
 const U = { ann: '00000000-0000-0000-0000-000000000001', bob: '00000000-0000-0000-0000-000000000002', ed: '00000000-0000-0000-0000-000000000003', rep: '00000000-0000-0000-0000-000000000004', boss: '00000000-0000-0000-0000-000000000005' };
 for (const [n, id] of Object.entries(U)) await db.query(`insert into auth.users (id, email) values ($1, $2)`, [id, n + '@x.test']);
@@ -56,7 +59,7 @@ await kyc('ann', 'pan', 'ABCPE1234F');
 await kyc('bob', 'pan', 'ABCPB5678G', '9876543211', 'Bob Test');
 await fails(() => kyc('ann', 'pan', 'ABCPB5678G'), /duplicate key/);
 await fails(() => as('bob', `insert into public.viewer_kyc (user_id, name, phone, id_type, id_number) values ('${U.rep}','x y','9876543210','aadhaar','1111')`), /permission denied/);
-await fails(() => as('ann', `update public.viewer_kyc set name = 'Someone Else'`), /permission denied/);
+for (const col of [`phone = '9876543212'`, `id_number = 'ABCPB5678G'`, `dob = '1991-01-01'`]) await fails(() => as('ann', `update public.viewer_kyc set ${col}`), /permission denied/);
 for (const who of ['ann', 'ed']) await fails(() => as(who, 'select id_number from public.viewer_kyc'), /permission denied/);
 assert.equal((await as('ann', 'select user_id from public.viewer_kyc')).length, 1, 'readers see only their own row');
 assert.equal((await as('ed', 'select user_id from public.viewer_kyc')).length, 0);
@@ -83,11 +86,26 @@ await fails(() => start('ann', 'a'), /viewer_video_kyc/);
 await as('ann', `delete from public.viewer_kyc where status = 'rejected'`);
 await kyc('ann', 'pan', 'ABCPE1234F');
 assert.equal(await status('ann'), 'pending', 'corrected details wait again');
-await review('boss', 'ann', true);
-await review('boss', 'bob', true);
+
+// the name can be corrected while waiting; an admin approves only what they checked, and then it is locked
+const rename = (who, name) => as(who, 'update public.viewer_kyc set name = $1 returning name', [name]);
+const nameOf = async (who) => (await db.query('select name from public.viewer_kyc where user_id = $1', [U[who]])).rows[0].name;
+const approve = (whose, name, pan) => as('boss', 'select public.review_viewer_kyc($1,true,$2,$3)', [U[whose], name, pan]);
+await fails(() => rename(null, 'No One'), /permission denied/);
+await fails(() => rename('ann', ' '), /check constraint/);
+assert.equal((await rename('ann', 'Ann Corrected')).length, 1);
+assert.equal(await nameOf('bob'), 'Bob Test', "nobody else's name changes");
+await fails(() => approve('ann', 'Ann Test', 'ABCPE1234F'), /changed or removed/);
+await fails(() => approve('ann', 'Ann Corrected', 'ABCPB5678G'), /changed or removed/);
+assert.equal(await status('ann'), 'pending');
+await rename('ann', 'Ann Test');
+await approve('ann', 'Ann Test', 'ABCPE1234F');
+assert.equal((await rename('ann', 'Someone Else')).length, 0);
+assert.equal(await nameOf('ann'), 'Ann Test', 'a verified name is locked');
+await review('boss', 'bob', true); // a dashboard opened before 0008
 await as('ann', 'delete from public.viewer_kyc');
 assert.equal(await status('ann'), 'approved');
-await fails(() => as('boss', 'select public.review_viewer_kyc($1,true)', [U.rep]), /no longer exists/);
+await fails(() => as('boss', 'select public.review_viewer_kyc($1,true)', [U.rep]), /changed or removed/);
 
 // sending
 await fails(() => start(null, 'a'), /permission denied/);

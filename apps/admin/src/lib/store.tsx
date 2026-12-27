@@ -76,7 +76,7 @@ type Store = {
   /** Rejects or takes down: permanently deletes the file from Google Drive too. */
   deleteViewerVideo: (id: string) => void;
   /** Allows a reader to upload videos, or not. */
-  reviewKyc: (userId: string, approve: boolean) => void;
+  reviewKyc: (request: KycRequest, approve: boolean, onSaved: () => void) => void;
 
   setHomeSections: (sections: HomeSection[]) => void;
   setCategories: (categories: Category[]) => void;
@@ -422,13 +422,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
    * still in flight, so their optimistic changes are not undone).
    */
   const commit = useCallback(
-    (local: (d: Db) => Db, remote: () => PromiseLike<Res>) => {
+    (local: (d: Db) => Db, remote: () => PromiseLike<Res>, onSaved?: () => void) => {
       setDb(local);
       pending.current++;
       writeGen.current++;
       const settle = (msg?: string) => {
         pending.current--;
         if (msg) toast(t('errSave', { msg }), 'error');
+        else onSaved?.();
         if (pending.current === 0) scheduleReload(msg ? 0 : 400);
       };
       Promise.resolve(remote()).then(
@@ -629,13 +630,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           () => staffFetch(`/viewer-videos/${id}`, { method: 'DELETE' }).then(() => ({ error: null })),
         ),
 
-      reviewKyc: (userId, approve) =>
+      reviewKyc: ({ userId, name, idNumber }, approve, onSaved) =>
         commit(
           (d) => ({
             ...d,
             kycRequests: d.kycRequests.map((k) => (k.userId === userId ? { ...k, status: approve ? 'approved' : 'rejected' } : k)),
           }),
-          () => supabase.rpc('review_viewer_kyc', { p_user: userId, p_approve: approve }),
+          () => supabase.rpc('review_viewer_kyc', { p_user: userId, p_approve: approve, p_name: name, p_id_number: idNumber }),
+          onSaved,
         ),
 
       setHomeSections: (sections) =>

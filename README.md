@@ -164,7 +164,7 @@ For a new Supabase project, in **SQL Editor → New query**, run these in order:
 
 1. `supabase/migrations/0001_schema.sql`
 2. `supabase/seed.sql` (sample stories, categories and settings)
-3. `supabase/migrations/0002` to `0007`, in number order
+3. `supabase/migrations/0002` to `0008`, in number order
 4. `supabase/first-admin.sql`, after putting your own email and name in it
 
 Then open `/admin`, choose **Invited? Create your account**, and confirm your email.
@@ -184,7 +184,8 @@ Staff can join only when an admin has invited their email address.
 ## Viewer videos and KYC
 
 1. The viewer creates an account and fills in their name, mobile number, date of birth and PAN.
-2. They see a "thank you" screen while an admin checks the details in **Viewer KYC**.
+2. They see a "thank you" screen while an admin checks the details in **Viewer KYC**. Until then they can
+   correct their name there; once verified, it is locked.
 3. Once approved, they can send videos: MP4, MOV or WebM, up to 50 MB each, with up to 3 waiting at a time.
 4. The video goes to a private Google Drive. An admin or editor watches it in the dashboard.
 5. Accepting publishes it. Rejecting deletes it permanently.

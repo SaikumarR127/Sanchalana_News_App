@@ -156,6 +156,9 @@ const en = {
   kycThanks:
     'We have received your details. Our team will verify them and get back to you within 24 hours. Once you are verified, you can send videos from this page.',
   kycCheck: 'Check status',
+  kycNameHint: 'You can correct your name until we verify your details. After that it cannot be changed.',
+  kycNameSave: 'Save name',
+  kycNameSaved: 'Your name was updated.',
   kycName: 'Full name, as on your PAN card',
   kycPhone: 'Mobile number',
   kycDob: 'Date of birth (DD/MM/YYYY)',
@@ -329,6 +332,9 @@ const kn: Record<StringKey, string> = {
   kycThanks:
     'ನಿಮ್ಮ ವಿವರಗಳು ತಲುಪಿವೆ. ನಮ್ಮ ತಂಡ ಪರಿಶೀಲಿಸಿ 24 ಗಂಟೆಗಳ ಒಳಗೆ ತಿಳಿಸುತ್ತದೆ. ಪರಿಶೀಲನೆಯ ನಂತರ ಇದೇ ಪುಟದಿಂದ ವಿಡಿಯೋ ಕಳುಹಿಸಬಹುದು.',
   kycCheck: 'ಸ್ಥಿತಿ ನೋಡಿ',
+  kycNameHint: 'ನಿಮ್ಮ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸುವವರೆಗೆ ಹೆಸರನ್ನು ಸರಿಪಡಿಸಬಹುದು. ನಂತರ ಬದಲಾಯಿಸಲು ಆಗುವುದಿಲ್ಲ.',
+  kycNameSave: 'ಹೆಸರು ಉಳಿಸಿ',
+  kycNameSaved: 'ನಿಮ್ಮ ಹೆಸರನ್ನು ಬದಲಾಯಿಸಲಾಗಿದೆ.',
   kycName: 'ಪೂರ್ಣ ಹೆಸರು, ಪ್ಯಾನ್ ಕಾರ್ಡ್‌ನಲ್ಲಿರುವಂತೆ',
   kycPhone: 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ',
   kycDob: 'ಜನ್ಮ ದಿನಾಂಕ (DD/MM/YYYY)',
